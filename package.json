@@ -96,7 +96,7 @@
     "@aws-sdk/lib-storage": "^3.1141.0",
     "archiver": "^7.0.1",
     "better-bytes": "^1.2.6",
-    "cron": "^4.4.0",
+    "cron": "^4.4.2",
     "dayjs": "^1.11.23",
     "dotenv": "^18.0.9",
     "fs-extra": "^11.4.1",
