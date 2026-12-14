@@ -1,5 +1,13 @@
 # auto-backup-database
 
+## [1.9.2](https://github.com/CaoMeiYouRen/auto-backup-database/compare/v1.9.1...v1.9.2) (2026-12-14)
+
+
+### 🐛 Bug 修复
+
+* **file:** 修复大目录路径匹配的 O(n²) 去重与重复复制 ([7058639](https://github.com/CaoMeiYouRen/auto-backup-database/commit/7058639))
+* **release:** 升级 semantic-release-cmyr-config 修复 changelog 生成 ([d7212da](https://github.com/CaoMeiYouRen/auto-backup-database/commit/d7212da))
+
 ## [1.9.1](https://github.com/CaoMeiYouRen/auto-backup-database/compare/v1.9.0...v1.9.1) (2026-11-22)
 
 
