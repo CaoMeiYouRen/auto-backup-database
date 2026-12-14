@@ -1,5 +1,12 @@
 # auto-backup-database
 
+## [1.9.3](https://github.com/CaoMeiYouRen/auto-backup-database/compare/v1.9.2...v1.9.3) (2026-12-14)
+
+
+### 🐛 Bug 修复
+
+* **ci:** 关闭 Docker 默认 provenance 修复阿里云 ACR 推送 ([199f15c](https://github.com/CaoMeiYouRen/auto-backup-database/commit/199f15c))
+
 ## [1.9.2](https://github.com/CaoMeiYouRen/auto-backup-database/compare/v1.9.1...v1.9.2) (2026-12-14)
 
 
