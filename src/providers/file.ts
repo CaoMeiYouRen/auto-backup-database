@@ -1,10 +1,13 @@
-import { basename, extname, join } from 'node:path'
-import { copyFile, cp, mkdir, stat } from 'node:fs/promises'
+import { basename, dirname, extname, join } from 'node:path'
+import { copyFile, cp, lstat, mkdir, stat } from 'node:fs/promises'
 import { existsSync } from 'node:fs'
 import { glob } from 'glob'
+import Debug from 'debug'
 import dayjs from 'dayjs'
 import { DatabaseProvider, type BackupResult } from './database'
 import type { FileProjectConfig } from '@/types/config'
+
+const debug = Debug('backup:provider:file')
 
 /**
  * 生成不冲突的目标路径
@@ -43,21 +46,69 @@ export class FileProvider extends DatabaseProvider<FileProjectConfig> {
      * 获取匹配的文件或目录列表
      */
     async getDatabaseFiles(): Promise<string[]> {
-        const results: string[] = []
+        // 使用 Set 去重，避免大目录下数组 includes 的 O(n²) 开销
+        const results = new Set<string>()
 
         for (const pattern of this.config.paths) {
+            debug('开始匹配路径: %s', pattern)
             const matches = await glob(pattern, {
                 absolute: true,
             })
+            debug('路径匹配结果: %d 个', matches.length)
 
             for (const match of matches) {
-                if (!results.includes(match)) {
-                    results.push(match)
-                }
+                results.add(match)
             }
         }
 
-        return results
+        const realDirectoryCache = new Map<string, boolean>()
+        const isRealDirectory = async (path: string): Promise<boolean> => {
+            const cached = realDirectoryCache.get(path)
+            if (cached !== undefined) {
+                return cached
+            }
+
+            try {
+                // lstat 不会跟随符号链接：符号链接指向的目录不能被当作已覆盖的父目录
+                const pathStats = await lstat(path)
+                const result = pathStats.isDirectory()
+                realDirectoryCache.set(path, result)
+                return result
+            } catch {
+                realDirectoryCache.set(path, false)
+                return false
+            }
+        }
+
+        const files: string[] = []
+        for (const match of results) {
+            // 若父目录已经被匹配，父目录的递归复制已包含该路径，避免重复复制
+            let parent = dirname(match)
+            let hasMatchedAncestor = false
+            while (parent !== match) {
+                if (results.has(parent) && await isRealDirectory(parent)) {
+                    hasMatchedAncestor = true
+                    break
+                }
+                const nextParent = dirname(parent)
+                if (nextParent === parent) {
+                    break
+                }
+                parent = nextParent
+            }
+
+            if (!hasMatchedAncestor) {
+                files.push(match)
+            }
+        }
+
+        if (files.length !== results.size) {
+            debug('已合并嵌套路径: %d -> %d 个', results.size, files.length)
+        }
+
+        debug('路径匹配完成: %d 个文件或目录', files.length)
+
+        return files
     }
 
     /**
@@ -90,6 +141,7 @@ export class FileProvider extends DatabaseProvider<FileProjectConfig> {
             const backupFiles: string[] = []
             for (const source of sources) {
                 const sourceStats = await stat(source)
+                debug('开始复制%s: %s', sourceStats.isDirectory() ? '目录' : '文件', source)
 
                 if (sourceStats.isDirectory()) {
                     // 目录：递归复制，保留目录名，同名目录内容合并
@@ -102,6 +154,8 @@ export class FileProvider extends DatabaseProvider<FileProjectConfig> {
                     await copyFile(source, destPath)
                     backupFiles.push(destPath)
                 }
+
+                debug('复制完成: %s', source)
             }
 
             return {

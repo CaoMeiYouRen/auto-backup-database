@@ -72,11 +72,13 @@ export class BackupService {
 
         try {
             // 1. 先清理旧备份，为新备份腾出磁盘空间
+            debug('开始清理旧备份')
             const cleanupStartedAt = Date.now()
             await this.cleanupOldBackups(result, localBackupDir)
             this.recordStage(stageTimings, '清理旧备份', cleanupStartedAt)
 
             // 2. 创建数据库提供者并执行备份
+            debug('开始数据库备份')
             const provider = this.createProvider(project)
             const backupStartedAt = Date.now()
             const backupResult = await provider.backup(tempDir)
@@ -108,6 +110,7 @@ export class BackupService {
                     }
                     debug('备份产物已全部为压缩格式，跳过压缩')
                 } else {
+                    debug('开始压缩')
                     const compressStartedAt = Date.now()
                     const compressResult = await compressDirectory(backupDir, join(tempDir, `${project.name}-backup`))
                     this.recordStage(stageTimings, '压缩', compressStartedAt)
@@ -146,6 +149,7 @@ export class BackupService {
                         ? [result.compress.compressedFile]
                         : backupResult.backupFiles
 
+                    debug('开始加密')
                     const encryptStartedAt = Date.now()
                     const encryptResult = await this.encryptFiles(encryptTargets, fullConfig.security.backupPassword)
                     this.recordStage(stageTimings, '加密', encryptStartedAt)
@@ -175,6 +179,7 @@ export class BackupService {
 
             // 5. 本地存储
             if (project.options.localEnabled) {
+                debug('开始本地存储')
                 const localStartedAt = Date.now()
                 const localResult = await this.saveToLocal(result, localBackupDir)
                 this.recordStage(stageTimings, '本地存储', localStartedAt)
@@ -189,6 +194,7 @@ export class BackupService {
 
             // 6. 远程上传
             if (project.options.remoteEnabled) {
+                debug('开始远程上传')
                 const remoteStartedAt = Date.now()
                 const remoteResult = await this.uploadToRemote(result)
                 this.recordStage(stageTimings, '远程上传', remoteStartedAt)
@@ -221,6 +227,7 @@ export class BackupService {
             return result
         } finally {
             // 无论成功失败都清理临时文件，避免残留占满磁盘
+            debug('开始清理临时文件')
             const cleanTempStartedAt = Date.now()
             await this.cleanupTempFiles(tempDir)
             this.recordStage(stageTimings, '清理临时文件', cleanTempStartedAt)
