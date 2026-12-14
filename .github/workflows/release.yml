@@ -89,6 +89,9 @@ jobs:
       - name: Build and push Docker images
         if: ${{ env.GIT_TAG }}
         uses: docker/build-push-action@v7
+        env:
+          # 阿里云 ACR 不接受 provenance 附加的 OCI 空描述符清单
+          BUILDX_NO_DEFAULT_ATTESTATIONS: "true"
         with:
           context: .
           file: ./Dockerfile

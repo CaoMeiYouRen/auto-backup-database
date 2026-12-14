@@ -77,6 +77,9 @@ jobs:
           flavor: latest=false
       - name: Build and push Docker images
         uses: docker/build-push-action@v7
+        env:
+          # 保持与 Release 工作流一致，避免附加清单影响镜像仓库兼容性
+          BUILDX_NO_DEFAULT_ATTESTATIONS: "true"
         with:
           context: .
           file: ./Dockerfile
