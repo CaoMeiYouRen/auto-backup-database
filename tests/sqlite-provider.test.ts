@@ -69,4 +69,40 @@ describe('SQLiteProvider', () => {
         expect(result.backupFiles.some((filePath) => filePath.endsWith('app.db'))).toBe(true)
         expect(result.backupFiles.some((filePath) => filePath.endsWith('cache.db'))).toBe(true)
     })
+
+    it('应该保留 WAL 中尚未 checkpoint 的数据', async () => {
+        let sqlite: typeof import('node:sqlite')
+        try {
+            sqlite = await import('node:sqlite')
+        } catch {
+            return
+        }
+        if (typeof sqlite.backup !== 'function') {
+            return
+        }
+
+        const sourceDbPath = join(sourceDir, 'live.db')
+        const writer = new sqlite.DatabaseSync(sourceDbPath)
+        writer.exec('PRAGMA journal_mode=WAL; PRAGMA wal_autocheckpoint=0; CREATE TABLE items(id INTEGER);')
+        writer.exec('INSERT INTO items VALUES (1), (2);')
+
+        try {
+            const provider = new SQLiteProvider(project)
+            const result = await provider.backup(outputDir)
+
+            expect(result.success).toBe(true)
+            const backupFile = result.backupFiles.find((filePath) => filePath.endsWith('live.db'))
+            expect(backupFile).toBeTruthy()
+
+            const restored = new sqlite.DatabaseSync(backupFile!, { readOnly: true })
+            try {
+                const row = restored.prepare('SELECT COUNT(*) AS count FROM items').get() as { count: number }
+                expect(row.count).toBe(2)
+            } finally {
+                restored.close()
+            }
+        } finally {
+            writer.close()
+        }
+    })
 })

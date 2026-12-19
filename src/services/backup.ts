@@ -1,5 +1,5 @@
 import { join, basename } from 'node:path'
-import { link, copyFile, mkdir } from 'node:fs/promises'
+import { link, mkdir } from 'node:fs/promises'
 import { existsSync } from 'node:fs'
 import Debug from 'debug'
 import dayjs from 'dayjs'
@@ -12,7 +12,7 @@ import { SQLiteProvider } from '@/providers/sqlite'
 import { FileProvider } from '@/providers/file'
 import { compressDirectory, isCompressedFile } from '@/utils/compress'
 import { encryptAndDelete } from '@/utils/encrypt'
-import { removeRecursive } from '@/utils/file'
+import { copyFileSafe, removeRecursive } from '@/utils/file'
 import { formatDuration } from '@/utils/time'
 import { LocalStorage } from '@/storage/local'
 import { OSSStorage, type UploadResult } from '@/storage/oss'
@@ -327,7 +327,7 @@ export class BackupService {
                     // 同盘时优先硬链接，避免大文件整份拷贝
                     await link(artifactPath, destFile)
                 } catch {
-                    await copyFile(artifactPath, destFile)
+                    await copyFileSafe(artifactPath, destFile)
                 }
             }
 

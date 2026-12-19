@@ -1,9 +1,10 @@
 import { basename, join } from 'node:path'
-import { copyFile, mkdir } from 'node:fs/promises'
+import { mkdir } from 'node:fs/promises'
 import { existsSync } from 'node:fs'
 import { glob } from 'glob'
 import dayjs from 'dayjs'
 import { DatabaseProvider, type BackupResult } from './database'
+import { copyFileSafe } from '@/utils/file'
 import type { SQLiteProjectConfig } from '@/types/config'
 
 /**
@@ -64,7 +65,7 @@ export class SQLiteProvider extends DatabaseProvider<SQLiteProjectConfig> {
             for (const dbFile of dbFiles) {
                 const fileName = basename(dbFile)
                 const destPath = join(projectOutputDir, fileName)
-                await copyFile(dbFile, destPath)
+                await copyFileSafe(dbFile, destPath)
                 backupFiles.push(destPath)
             }
 

@@ -1,10 +1,11 @@
 import { basename, dirname, extname, join } from 'node:path'
-import { copyFile, cp, lstat, mkdir, stat } from 'node:fs/promises'
+import { lstat, mkdir, stat } from 'node:fs/promises'
 import { existsSync } from 'node:fs'
 import { glob } from 'glob'
 import Debug from 'debug'
 import dayjs from 'dayjs'
 import { DatabaseProvider, type BackupResult } from './database'
+import { copyDirectorySafe, copyFileSafe } from '@/utils/file'
 import type { FileProjectConfig } from '@/types/config'
 
 const debug = Debug('backup:provider:file')
@@ -146,12 +147,12 @@ export class FileProvider extends DatabaseProvider<FileProjectConfig> {
                 if (sourceStats.isDirectory()) {
                     // 目录：递归复制，保留目录名，同名目录内容合并
                     const destDir = join(projectOutputDir, basename(source))
-                    await cp(source, destDir, { recursive: true })
+                    await copyDirectorySafe(source, destDir)
                     backupFiles.push(destDir)
                 } else {
                     // 文件：直接复制，重名时追加序号避免覆盖
                     const destPath = uniqueDestPath(projectOutputDir, basename(source))
-                    await copyFile(source, destPath)
+                    await copyFileSafe(source, destPath)
                     backupFiles.push(destPath)
                 }
 
