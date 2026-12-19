@@ -1,5 +1,12 @@
 # auto-backup-database
 
+## [1.9.4](https://github.com/CaoMeiYouRen/auto-backup-database/compare/v1.9.3...v1.9.4) (2026-12-19)
+
+
+### 🐛 Bug 修复
+
+* **backup:** 避免动态文件复制触发 libuv sendfile 死循环 ([ed786ac](https://github.com/CaoMeiYouRen/auto-backup-database/commit/ed786ac))
+
 ## [1.9.3](https://github.com/CaoMeiYouRen/auto-backup-database/compare/v1.9.2...v1.9.3) (2026-12-14)
 
 
