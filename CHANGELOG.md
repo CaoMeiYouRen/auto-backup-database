@@ -1,5 +1,12 @@
 # auto-backup-database
 
+## [1.9.5](https://github.com/CaoMeiYouRen/auto-backup-database/compare/v1.9.4...v1.9.5) (2026-12-21)
+
+
+### 🐛 Bug 修复
+
+* **deps:** 升级 tar 与 semver 覆写修复依赖安全告警 ([e196300](https://github.com/CaoMeiYouRen/auto-backup-database/commit/e196300))
+
 ## [1.9.4](https://github.com/CaoMeiYouRen/auto-backup-database/compare/v1.9.3...v1.9.4) (2026-12-19)
 
 
