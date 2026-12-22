@@ -12,6 +12,5 @@ export default defineConfig({
     clean: true,
     dts: true,
     minify: false, // 缩小输出
-    inlineOnly: false,
     shims: true, // 注入 cjs 和 esm 填充代码，解决 import.meta.url 和 __dirname 的兼容问题
 })

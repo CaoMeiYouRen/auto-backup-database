@@ -49,12 +49,12 @@ describe('BackupService', () => {
             const resultFileArg = args.find((arg) => arg.startsWith('--result-file='))
             const resultFilePath = resultFileArg?.slice('--result-file='.length)
 
-            if (!archivePath && !resultFilePath) {
+            const outputPath = archivePath || resultFilePath
+            if (!outputPath) {
                 callback(new Error('missing output argument'))
                 return
             }
 
-            const outputPath = archivePath || resultFilePath
             mkdirSync(dirname(outputPath), { recursive: true })
             writeFileSync(outputPath, 'mock-dump-content')
             callback(null, 'done', '')

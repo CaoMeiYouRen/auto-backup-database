@@ -11,7 +11,6 @@ overrides:
   "@octokit/request-error": ^5.1.1
   brace-expansion: ^2.1.4
   axios: ^1.15.2
-  minimatch: ^3.1.4
   undici: ^7.28.0
   fast-uri: ^3.1.3
   flatted: ^3.4.2
@@ -27,9 +26,9 @@ overrides:
   glob: ^14.0.6
   # commitizen 4.3.2 通过 _interopRequireDefault(require("glob")).default.sync 调用；glob 14 的 CJS 导出
   # 带 __esModule 但无 default，直接覆盖会失效，暂保留 glob 7.2.3；
-  # GHSA-c6wh-w8c3-cv3g（medium，仅 dev 提交工具）延后到升级 commitizen 5+/Node >=22 基线时复核移除
+  # GHSA-c6wh-w8c3-cv3g（medium，仅 dev 提交工具）延后到升级 commitizen 5+/6 且 Node 基线满足其要求时复核移除
   "commitizen>glob": 7.2.3
   js-yaml: ^4.3.0
   "semver@6": ^6.3.2
   "semver@7": ^7.8.6
-  "@vitest/mocker": ^5.0.3
+  "@vitest/mocker": ^5.1.2
