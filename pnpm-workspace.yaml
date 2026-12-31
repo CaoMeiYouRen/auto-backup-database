@@ -28,7 +28,7 @@ overrides:
   # 带 __esModule 但无 default，直接覆盖会失效，暂保留 glob 7.2.3；
   # GHSA-c6wh-w8c3-cv3g（medium，仅 dev 提交工具）延后到升级 commitizen 5+/6 且 Node 基线满足其要求时复核移除
   "commitizen>glob": 7.2.3
-  js-yaml: ^4.3.0
+  js-yaml: ^4.3.3
   "semver@6": ^6.3.2
   "semver@7": ^7.8.6
   "@vitest/mocker": ^5.1.2
