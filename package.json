@@ -48,7 +48,7 @@
     "@types/node": "^26.6.12",
     "@vercel/nft": "^1.11.23",
     "@vitest/coverage-v8": "^5.1.2",
-    "commitizen": "^4.3.1",
+    "commitizen": "^6.1.1",
     "commitlint": "^21.3.0",
     "commitlint-config-cmyr": "^1.0.0",
     "cross-env": "^10.0.0",
